@@ -1,0 +1,11 @@
+/* App-level resets — all styles live in Auth.css */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #070b16;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

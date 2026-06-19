@@ -1,0 +1,364 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+.login-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #362739; /* Dark canvas background */
+}
+
+/* Card container - state transitions managed here */
+.card-box {
+  position: relative;
+  width: 340px;
+  height: 90px; /* Initial collapsed height */
+  background: #22242b;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+}
+
+.card-box.expanded {
+  height: 510px; /* 3 inputs: Username + Email + Password */
+  cursor: default;
+}
+
+/* Dual Glowing Animated Borders (Cyan & Pink) */
+.card-box::before {
+  content: '';
+  position: absolute;
+  width: 150%;
+  height: 150%;
+  background: conic-gradient(
+    transparent, 
+    #00f2fe, /* Cyan split */
+    transparent 30%, 
+    transparent 50%, 
+    #ff2770, /* Pink split */
+    transparent 80%
+  );
+  animation: rotateBorder 4s linear infinite;
+  z-index: 1;
+}
+
+@keyframes rotateBorder {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Inner masking card layer */
+.card-inner {
+  position: absolute;
+  inset: 5px; /* Creates the border thickness gap */
+  background: #22242b;
+  border-radius: 16px;
+  z-index: 2;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.login-form {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Form Header Styling */
+.form-title {
+  color: #ffffff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  height: 45px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.form-title i.fa-heart {
+  color: #ff2770;
+  filter: drop-shadow(0 0 6px #ff2770);
+}
+
+.form-title i.fa-right-to-bracket {
+  color: #00f2fe;
+  filter: drop-shadow(0 0 6px #00f2fe);
+}
+
+/* Expanding/Collapsing content visibility controller */
+.form-content {
+  opacity: 0;
+  transform: translateY(-15px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 10px;
+}
+
+.card-box.expanded .form-content {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+}
+
+/* Pill-shaped Inputs */
+.input-group {
+  position: relative;
+  width: 100%;
+}
+
+.input-group input[type="text"],
+.input-group input[type="email"],
+.input-group input[type="password"] {
+  width: 100%;
+  padding: 12px 25px;
+  background: #181920;
+  border: 1.5px solid #313541;
+  border-radius: 30px;
+  outline: none;
+  color: #fff;
+  font-size: 0.95rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.input-group input:focus {
+  border-color: #00f2fe;
+  box-shadow: 0 0 8px rgba(0, 242, 254, 0.2);
+}
+
+/* Submit / Sign In Button */
+.btn-signin {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(90deg, #00f2fe, #4facfe);
+  border: none;
+  border-radius: 30px;
+  color: #111;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.3s ease, opacity 0.2s ease;
+  font-family: 'Poppins', sans-serif;
+  letter-spacing: 0.5px;
+}
+
+.btn-signin:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 242, 254, 0.45);
+}
+
+.btn-signin:active:not(:disabled) {
+  transform: translateY(0px);
+}
+
+.btn-signin:disabled,
+.btn-signin.btn-loading {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.btn-cyan {
+  background: linear-gradient(90deg, #7c4dff, #00e5ff);
+  color: #fff;
+}
+
+/* ─── Spinner ──────────────────────────────────────────────── */
+.spinner-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2.5px solid rgba(0, 0, 0, 0.2);
+  border-top-color: #111;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+
+.btn-cyan .spinner {
+  border-color: rgba(255,255,255,0.25);
+  border-top-color: #fff;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Inline messages ──────────────────────────────────────── */
+.msg {
+  padding: 9px 16px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-align: center;
+  animation: fadeIn 0.3s ease;
+}
+
+.msg-error {
+  background: rgba(255, 39, 112, 0.12);
+  border: 1px solid rgba(255, 39, 112, 0.35);
+  color: #ff6090;
+}
+
+.msg-success {
+  background: rgba(0, 229, 100, 0.1);
+  border: 1px solid rgba(0, 229, 100, 0.3);
+  color: #00e564;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Forgot password hint text ────────────────────────────── */
+.forgot-hint {
+  font-size: 0.82rem;
+  color: #7e8494;
+  text-align: center;
+  line-height: 1.5;
+  margin-top: -6px;
+}
+
+.forgot-title i {
+  color: #7c4dff;
+  filter: drop-shadow(0 0 6px #7c4dff);
+}
+
+/* Always-visible form-content for forgot / success views */
+.form-content.visible {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+  pointer-events: all !important;
+}
+
+/* ─── Link button (Forgot Password / Back) ─────────────────── */
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.85rem;
+  color: #7e8494;
+  transition: color 0.2s ease;
+}
+
+.link-btn:hover {
+  color: #fff;
+}
+
+/* ─── Links group centering variant ────────────────────────── */
+.links-group.center {
+  justify-content: center;
+}
+
+/* ─── Card height for each view ────────────────────────────── */
+.card-box.expanded {
+  height: 410px;
+  cursor: default;
+}
+
+.card-box.forgot-mode {
+  height: 390px;
+  cursor: default;
+}
+
+.card-box.success-mode {
+  height: 320px;
+  cursor: default;
+}
+
+/* ─── Success view ─────────────────────────────────────────── */
+.success-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+  animation: fadeIn 0.4s ease;
+  text-align: center;
+}
+
+.success-icon {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.success-text {
+  color: #00e564;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.success-sub {
+  color: #7e8494;
+  font-size: 0.82rem;
+}
+
+/* ─── Collapse hint ────────────────────────────────────────── */
+.collapse-hint {
+  color: #7e8494;
+  font-size: 0.8rem;
+  margin-top: 16px;
+  text-align: center;
+  animation: fadeIn 0.5s ease;
+  letter-spacing: 0.03em;
+}
+
+/* Navigation Links Row */
+.links-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 5px;
+}
+
+.links-group a {
+  color: #7e8494;
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.links-group a:hover {
+  color: #fff;
+}
+
+.links-group a.signup-link {
+  color: #ff2770;
+  font-weight: 600;
+}
+
+.links-group a.signup-link:hover {
+  text-shadow: 0 0 8px #ff2770;
+}
